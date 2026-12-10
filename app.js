@@ -128,3 +128,80 @@ const EventAttachment    = sequelize.define("EventAttachment",  {
     updatedAt   : 'updated_at'
  });
 
+// RELASI
+Users.hasMany(Events, {
+    foreignKey : 'creator_id',
+    onDelete   : 'RESTRICT',
+    onUpdate   : "CASCADE"
+});
+Events.belongsTo(Users, {
+    foreignKey  : 'creator_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE' 
+});
+
+Categories.hasMany(Events, {
+    foreignKey  : 'categories_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE' 
+})
+Events.belongsTo(Categories, {
+    foreignKey  : 'creator_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
+
+Users.hasMany(Orders, {
+    foreignKey  : 'user_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+})
+Orders.belongsTo(Users, {
+    foreignKey  : 'user_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
+
+Events.hasMany(Orders, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+})
+Orders.belongsTo(Events, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
+
+Orders.hasMany(Tickets, {
+    foreignKey  : 'order_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+})
+Tickets.belongsTo(Orders, {
+    foreignKey  : 'order_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
+
+Events.hasMany(Tickets, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+})
+Tickets.belongsTo(Events, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
+
+Events.hasMany(EventAttachment, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+})
+EventAttachment.belongsTo(Events, {
+    foreignKey  : 'event_id',
+    onDelete    : 'RESTRICT',
+    onUpdate    : 'CASCADE'
+});
