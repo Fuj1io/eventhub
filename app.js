@@ -5,7 +5,6 @@ import "dotenv/config";
 
 
 const app = express();
-const PORT = 3000;
 
 // CONNECTION
 const sequelize = new Sequelize(
@@ -19,17 +18,11 @@ const sequelize = new Sequelize(
     }
 );
 
-sequelize.authenticate()
-.then(() => console.log("DB terhubung !"))
-.catch((err) => console.log('DB Error:', err.message ));
 
 app.get("/", (req, res) => {
     res.send("OK");
 });
 
-app.listen(PORT, () => {
-    console.log("Running On: http://localhost:" + PORT)
-});
 
 
 // MODELS
@@ -205,3 +198,32 @@ EventAttachment.belongsTo(Events, {
     onDelete    : 'RESTRICT',
     onUpdate    : 'CASCADE'
 });
+
+// SYNC TABLE MODEL
+async function syncDB(params) {
+    try {
+        await sequelize.sync({ alter: true });
+        console.log('Semua table tersinkronisasi');
+    } catch (err) {
+        console.log('DB failed to Syncronizing', err);
+    }
+}
+
+// MAIN SERVER
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+        console.log("DB Running !!");
+
+        //SYNC DB
+        await syncDB();
+
+        app.listen(process.env.PORT, () => {
+            console.log("Running On: http://localhost:" + process.env.PORT)
+        });
+
+    }catch(err){
+        console.log("gagal terhubung !", err);
+    }
+}
+startServer();
