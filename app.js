@@ -8,7 +8,7 @@ const app = express();
 const PORT = 3000;
 
 // CONNECTION
-const connection = new Sequelize(
+const sequelize = new Sequelize(
     process.env.DB,
     process.env.USER,
     process.env.PASSWORD,
@@ -19,7 +19,7 @@ const connection = new Sequelize(
     }
 );
 
-connection.authenticate()
+sequelize.authenticate()
 .then(() => console.log("DB terhubung !"))
 .catch((err) => console.log('DB Error:', err.message ));
 
@@ -29,4 +29,102 @@ app.get("/", (req, res) => {
 
 app.listen(PORT, () => {
     console.log("Running On: http://localhost:" + PORT)
-})
+});
+
+
+// MODELS
+const Users =  sequelize.define('User', {
+    id  : { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    name  : { type: DataTypes.STRING(255), allowNull: false },
+    email  : { type: DataTypes.STRING(255), allowNull: false, unique: true },
+    password  : { type: DataTypes.STRING(255), allowNull: false },
+    phone  : { type: DataTypes.STRING(20), allowNull: false },
+    role  : { type: DataTypes.STRING(10), defaultValue: 'user' },
+    avatar  : { type: DataTypes.STRING(10), allowNull: false }
+}, {
+    tableName   : 'users',
+    timestamps  : true,
+    createdAt   : 'created_at',
+    updatedAt   : 'updated_at',
+});
+
+const Categories = sequelize.define('Categories', 
+    {
+        id : { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+        name : { type: DataTypes.STRING(100), allowNull: false },
+        description : { type: DataTypes.TEXT, allowNull: false },
+        icon : { type: DataTypes.STRING(50), allowNull: false },
+    },
+    {
+        tableName   : 'categories',
+        timestamps  : true,
+        createdAt   : 'created_at',
+        updatedAt   : false
+    }
+);
+
+const Events    = sequelize.define('Events', {
+    id : {type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true},
+    title : {type: DataTypes.STRING(255), primaryKey: true, autoIncrement: true},
+    description : {type: DataTypes.TEXT, allowNull: false},
+    image_path : {type: DataTypes.STRING(255), allowNull: false},
+    venue : {type: DataTypes.STRING(255), allowNull: false},
+    event_date : {type: DataTypes.DATE, allowNull: false},
+    event_end_date : {type: DataTypes.DATE, allowNull: false},
+    max_attendees : {type: DataTypes.INTEGER, allowNull: false},
+    price : {type: DataTypes.DECIMAL(10, 2), allowNull: false},
+    available_ticket : { type: DataTypes.INTEGER, allowNull: false },
+    is_published : { type: DataTypes.BOOLEAN, allowNull: false }
+}, 
+{
+    tableName   : 'events',
+    timestamps  : true,
+    createdAt   : 'created_at', 
+    updatedAt   : 'updated_at'
+});
+
+const Orders    = sequelize.define("Ordes", {
+    id : { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    quantity : { type: DataTypes.INTEGER, allowNull: false },
+    total_amount : { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    status : { type: DataTypes.ENUM('pending', 'paid', 'canceled', 'expired'), defaultValue: 'pending' },
+    xendit_invoice_id : { type: DataTypes.STRING(255) },
+    xendit_payment_url : { type: DataTypes.TEXT },
+    xendit_expiry_data : { type: DataTypes.DATE },
+    external_id : { type: DataTypes.STRING(255) }
+},
+ {
+    tableName   : 'orders',
+    timestamps  : true,
+    createdAt   : 'created_at', 
+    updatedAt   : 'updated_at', 
+ });
+
+const Tickets    = sequelize.define("Tickets", {
+    id              : { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    ticket_code     : { type: DataTypes.STRING(100), unique: true, allowNull: false },
+    barcode_data    : { type: DataTypes.TEXT, allowNull: false },
+    attendee_name   : { type: DataTypes.STRING(255), allowNull: false },
+    attendee_phone  : { type: DataTypes.STRING(20), allowNull: false },
+    is_attended     : { type: DataTypes.BOOLEAN, defaultValue: false },
+    attended_at     : { type: DataTypes.DATE },
+},
+ {
+    tableName   : 'tickets',
+    timestamps  : true,
+    createdAt   : 'created_at', 
+    updatedAt   : 'updated_at', 
+ });
+
+const EventAttachment    = sequelize.define("EventAttachment",  {
+    id              : { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    file_path       : { type: DataTypes.STRING(255), allowNull: false },
+    file_type       : { type: DataTypes.ENUM('image', 'document'), defaultValue: 'image'}
+},
+ {
+    tableName   : 'event_attachments',
+    timestamps  : true,
+    createdAt   : 'created_at', 
+    updatedAt   : 'updated_at'
+ });
+
