@@ -1,10 +1,27 @@
 import express from "express";
 import mysql from "mysql2";
-import { Sequelize, DataTypes } from "sequelize";
+import { Sequelize, DataTypes, where, Op } from "sequelize";
+import session from "express-session";
+import path from "node:path";
 import "dotenv/config";
 
 
 const app = express();
+const __dirname = import.meta.dirname;
+
+// MIDDELWARE
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static('public'));
+app.use(session({
+    secret  : process.env.SESSION_SECRET,
+    resave  : false,
+    saveUninitialized : false
+}));
+
+// SET VIEW ENGINE
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
 // CONNECTION
 const sequelize = new Sequelize(
@@ -17,11 +34,6 @@ const sequelize = new Sequelize(
     logging     : false
     }
 );
-
-
-app.get("/", (req, res) => {
-    res.send("OK");
-});
 
 
 
@@ -226,4 +238,55 @@ async function startServer() {
         console.log("gagal terhubung !", err);
     }
 }
+
+// CONTROLLER
+app.get("/", async(req, res) => {
+    try {
+        const categories = await Categories.findAll();
+        let cities       = [];
+
+        try{
+            const citiesData = await Events.findAll({
+                attributes : [[Sequelize.fn('DISTINCT', Sequelize.col('city')), 'city']],
+                where      : { is_published: true },
+                order      : [[ 'city', 'ASC' ]]   
+            });
+
+            cities = citiesData.map(c => c.city).filter(city => city);
+        }catch(err) {
+         console.error('Error Fetching Data :', err);
+         cities = ['Jakarta', 'bandung', 'Surabaya', 'Medan']
+        }
+
+        const latestEvents = await Events.findAll({
+            where : {is_published : true},
+            include : [Categories, Users],
+            order : [['created_at', 'DESC']],
+            limit : 6
+        });
+
+        const upComingEvents = await Events.findAll({
+            where : {
+                is_published : true,
+                event_date   : {[Op.gte] : new Date()}
+            },
+            include : [Categories, Users],
+            order   : [['event_date', 'ASC']],
+            limit   : 6
+        });
+
+        res.render('home', {
+            user : req.session.user,
+            categories,
+            cities: cities,
+            latestEvents,
+            upComingEvents
+        })
+    }catch(err){
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+
+
 startServer();
