@@ -65,7 +65,7 @@ const Categories = sequelize.define('Categories',
 
 const Events    = sequelize.define('Events', {
     id : {type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true},
-    title : {type: DataTypes.STRING(255), primaryKey: true, autoIncrement: true},
+    title : {type: DataTypes.STRING(255), allowNull: false},
     description : {type: DataTypes.TEXT, allowNull: false},
     image_path : {type: DataTypes.STRING(255), allowNull: false},
     venue : {type: DataTypes.STRING(255), allowNull: false},

@@ -20,6 +20,7 @@
     "express-validator": "^7.3.2",
     "multer": "^2.5.0",
     "mysql2": "^3.26.5",
+    "pug": "^3.0.4",
     "sequelize": "^6.37.8",
     "xendit-node": "^7.0.0"
   }
