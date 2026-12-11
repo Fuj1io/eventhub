@@ -262,89 +262,102 @@
                 Lihat Semua <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform duration-300"></i>
             </a>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-gray-100">
-                <!-- Image Container -->
-                <div class="relative overflow-hidden">
-                    <img src="/images/event-placeholder.jpg" 
-                         alt="Konser Musik Populer" 
-                         class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500">
-                    <!-- Overlay Gradient -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    <!-- Category Badge -->
-                    <div class="absolute top-4 left-4">
-                        <span class="bg-white/90 backdrop-blur-sm text-indigo-600 px-3 py-1.5 rounded-full text-sm font-semibold flex items-center shadow-lg">
-                            <i class="fas fa-tag mr-1.5 text-xs"></i>
-                            Musik
-                        </span>
-                    </div>
-                    <!-- Price Badge -->
-                    <div class="absolute top-4 right-4">
-                        <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-full text-sm font-bold shadow-lg">
-                            Rp 150.000
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Content -->
-                <div class="p-6">
-                    <!-- Title -->
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors duration-300 leading-tight">
-                        Konser Musik Populer 2024
-                    </h3>
-
-                    <!-- Description -->
-                    <p class="text-gray-600 mb-4 line-clamp-2 leading-relaxed text-sm">
-                        Konser musik terbesar tahun ini dengan artis-artis ternama
-                    </p>
-
-                    <!-- Event Details -->
-                    <div class="space-y-3 mb-6">
-                        <div class="flex items-center text-gray-700">
-                            <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                                <i class="fas fa-calendar-alt text-indigo-600 text-sm"></i>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <span class="text-sm font-medium block truncate">
-                                    Sab, 15 Des 2024
+            <% upComingEvents.slice(0, 6).forEach((eventNow) => { %>
+                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-gray-100">
+                        <!-- Image Container -->
+                        <div class="relative overflow-hidden">
+                            <img src="<%= eventNow.image_path %>" 
+                                alt="<%= eventNow.title %>" 
+                                class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500">
+                            <!-- Overlay Gradient -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <!-- Category Badge -->
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-indigo-600 px-3 py-1.5 rounded-full text-sm font-semibold flex items-center shadow-lg">
+                                    <i class="fas fa-tag mr-1.5 text-xs"></i>
+                                    <%= eventNow.Category.name %>
                                 </span>
-                                <span class="text-xs text-gray-500">
-                                    19:00
+                            </div>
+                            <!-- Price Badge -->
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-full text-sm font-bold shadow-lg">
+                                    Rp <%= eventNow.price.toLocaleString('id-ID') %>
                                 </span>
                             </div>
                         </div>
-                        
-                        <div class="flex items-center text-gray-700">
-                            <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                                <i class="fas fa-map-marker-alt text-indigo-600 text-sm"></i>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <span class="text-sm font-medium block truncate">Gelora Bung Karno</span>
-                                <span class="text-xs text-gray-500 truncate">Jakarta</span>
-                            </div>
-                        </div>
 
-                        <div class="flex items-center text-gray-700">
-                            <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                                <i class="fas fa-user text-indigo-600 text-sm"></i>
+                        <!-- Content -->
+                        <div class="p-6">
+                            <!-- Title -->
+                            <h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors duration-300 leading-tight">
+                                <%= eventNow.title %>
+                            </h3>
+
+                            <!-- Description -->
+                            <p class="text-gray-600 mb-4 line-clamp-2 leading-relaxed text-sm">
+                                <% eventNow.description %>
+                            </p>
+
+                            <!-- Event Details -->
+                            <div class="space-y-3 mb-6">
+                                <div class="flex items-center text-gray-700">
+                                    <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-calendar-alt text-indigo-600 text-sm"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <span class="text-sm font-medium block truncate">
+                                           <%= eventNow.event_date.toLocaleDateString('id-ID', { 
+                                               weekday: 'short',
+                                               day: 'numeric',
+                                               month: 'short',
+                                               year:'numeric'
+                                            }) %>
+                                        </span>
+                                        <span class="text-xs text-gray-500">
+                                              <%= eventNow.event_date.toLocaleTimeString('id-ID', { 
+                                                 hour: '2-digit',
+                                                    minute: '2-digit',
+                                                    hour12: false,
+                                                    timeZone: 'Asia/Jakarta'
+                                            }) %>
+                                            WIB
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center text-gray-700">
+                                    <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-map-marker-alt text-indigo-600 text-sm"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <span class="text-sm font-medium block truncate"><%= eventNow.venue %></span>
+                                        <span class="text-xs text-gray-500 truncate"><%= eventNow.city %></span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center text-gray-700">
+                                    <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-user text-indigo-600 text-sm"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <span class="text-sm font-medium block truncate"><%= eventNow.User.name %></span>
+                                        <span class="text-xs text-gray-500"><%= eventNow.User.role %></span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <span class="text-sm font-medium block truncate">EventHub Team</span>
-                                <span class="text-xs text-gray-500">Organizer</span>
-                            </div>
+
+                            <!-- CTA Button -->
+                            <a href="/events/<%= eventNow.id %>" 
+                            class="group/btn w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3.5 rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                                <i class="fas fa-ticket-alt mr-3 group-hover/btn:rotate-12 transition-transform duration-300"></i>
+                                Lihat Detail Event
+                                <i class="fas fa-arrow-right ml-2 group-hover/btn:translate-x-1 transition-transform duration-300"></i>
+                            </a>
                         </div>
                     </div>
-
-                    <!-- CTA Button -->
-                    <a href="/events/1" 
-                       class="group/btn w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3.5 rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                        <i class="fas fa-ticket-alt mr-3 group-hover/btn:rotate-12 transition-transform duration-300"></i>
-                        Lihat Detail Event
-                        <i class="fas fa-arrow-right ml-2 group-hover/btn:translate-x-1 transition-transform duration-300"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
+                 </div>
+            <% }) %>
     </div>
 </section>
 
