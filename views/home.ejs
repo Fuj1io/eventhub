@@ -174,22 +174,19 @@
                 </button>
                 
                 <!-- Tabs untuk setiap kota -->
-                <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="Jakarta">
-                    <div class="w-6 h-6 rounded-full overflow-hidden mr-2 border border-gray-300">
-                        <img src="https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
-                             alt="Jakarta" 
-                             class="w-full h-full object-cover">
-                    </div>
-                    Jakarta
-                </button>
-                <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="Bandung">
-                    <div class="w-6 h-6 rounded-full overflow-hidden mr-2 border border-gray-300">
-                        <img src="https://images.unsplash.com/photo-1611638281871-1063d3e76e1f?q=80&w=500&auto=format&fit=crop" 
-                             alt="Bandung" 
-                             class="w-full h-full object-cover">
-                    </div>
-                    Bandung
-                </button>
+                 <% if (cities && cities.length > 0) { %>
+                    <% cities.slice(0, 6).forEach((city, idx) => { %>  
+                        <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="city">
+                            <div class="w-6 h-6 rounded-full overflow-hidden mr-2 border border-gray-300">
+                                <img src="<%= getCityImage(city) %>" 
+                                     alt="<%= city %>" 
+                                     class="w-full h-full object-cover">
+                            </div>
+                            <%= city %>
+                        </button>
+                    <% }) %>
+                 <% } %>
+                
             </div>
         </div>
 
