@@ -306,5 +306,51 @@ app.get("/", async(req, res) => {
     }
 });
 
+app.get("/events", async(req, res) => {
+    try {
+        const { category, search, city } = req.query;
+        const where = { is_published : true };
+
+        if(category) where.categories_id =  category;
+        if(search) where.title = { [Op.like]: `%${search}` };
+        if(city) where.city = city;
+
+        const events = await Events.findAll({
+            where,
+            include: [Categories, Users],
+            order: [[ 'event_date', 'ASC' ]]
+        });
+
+        const categories = await Categories.findAll();
+        let cities = [];
+
+        try {
+            const citiesData = await Event.findAll({
+                attributes: [[ Sequelize.fn('DISTINCT', Sequelize.col('city')), 'city' ]],
+                where: {is_published: true},
+                order: [[ 'city', 'ASC' ]]
+            });
+
+            cities = citiesData.map(c => s.city).filter(city => city);
+        } catch (error) {
+            console.error('Error fetching Data cities:', error);
+            cities = ["jakarta", "bandung", "surabaya", 'gianyar', 'yogyakarta']
+        }
+
+        res.render("events/index", {
+            user: req.session.user,
+            events,
+            categories,
+            cities: cities,
+            selectedCategory: category,
+            searchQuery: search,
+            selectedCity: city
+        });
+    } catch (error) {
+        console.error(err);
+        res.status(500).send('Server Error')
+    }
+})
+
 
 startServer();
