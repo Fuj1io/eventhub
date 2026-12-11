@@ -74,32 +74,56 @@
                             <div class="w-16 h-16 mx-auto mb-2 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full flex items-center justify-center group-hover:from-indigo-200 group-hover:to-purple-200 transition-all duration-300">
                                 <i class="fas fa-globe text-indigo-600 text-xl"></i>
                             </div>
-                            <span class="text-sm font-medium text-gray-700">Semua Kota</span>
+                            <span class="text-sm font-medium text-gray-700">Semua</span>
                         </a>
-                        <a href="/events?city=Jakarta" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
-                            <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
-                                <img src="https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
-                                     alt="Jakarta" 
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <span class="text-sm font-medium text-gray-700">Jakarta</span>
-                        </a>
-                        <a href="/events?city=Bandung" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
-                            <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
-                                <img src="https://images.unsplash.com/photo-1588666309999-ef3b59d9362d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
-                                     alt="Bandung" 
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <span class="text-sm font-medium text-gray-700">Bandung</span>
-                        </a>
-                        <a href="/events?city=Surabaya" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
-                            <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
-                                <img src="https://images.unsplash.com/photo-1588666309990-5d90b421f449?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
-                                     alt="Surabaya" 
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <span class="text-sm font-medium text-gray-700">Surabaya</span>
-                        </a>
+
+                        <% if (cities && cities.length > 0) { %>
+                            <% cities.slice(0, 5).forEach(city => { %>
+                                <a href="/events?city=<%= city %>" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
+                                    <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
+                                        <img src="<%= getCityImage(city) %>" 
+                                            alt="<%= city %>" 
+                                            class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-700"><%= city %></span>
+                                </a>
+                            <% }) %>
+                            
+                            <% if (cities.length > 5) { %>
+                                 <a href="/events" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
+                                    <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
+                                        <div class="fas fa-ellipsis-h textgrey-600 text-xl"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-700">Lainnya..</span>
+                                </a>
+                            <% } %>
+                        <% } else { %>
+<!-- Fallback cities kosong -->
+                                <a href="/events?city=jakarta" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
+                                    <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
+                                        <img src="https://images.unsplash.com/photo-1590930754517-64d5fffa06ac?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" 
+                                            alt="Jakarta" 
+                                            class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-700">Jakarta</span>
+                                </a>
+                                <a href="/events?city=bandung" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
+                                    <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
+                                        <img src="https://images.unsplash.com/photo-1611638281871-1063d3e76e1f?q=80&w=833&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" 
+                                            alt="Bandung" 
+                                            class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-700">Bandung</span>
+                                </a>
+                                <a href="/events?city=surabaya" class="bg-white border-2 border-gray-200 rounded-xl p-3 text-center hover:border-indigo-500 hover:shadow-md transition duration-300 group">
+                                    <div class="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border-2 border-white shadow-md group-hover:scale-110 transition-transform duration-300">
+                                        <img src="https://images.unsplash.com/photo-1566176553949-872b2a73e04e?q=80&w=1370&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" 
+                                            alt="Surabaya" 
+                                            class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-700">Surabaya</span>
+                                </a>
+                        <% } %>
                     </div>
                 </div>
             </div>
@@ -166,7 +190,7 @@
                 </button>
                 <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="Bandung">
                     <div class="w-6 h-6 rounded-full overflow-hidden mr-2 border border-gray-300">
-                        <img src="https://images.unsplash.com/photo-1588666309999-ef3b59d9362d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                        <img src="https://images.unsplash.com/photo-1611638281871-1063d3e76e1f?q=80&w=500&auto=format&fit=crop" 
                              alt="Bandung" 
                              class="w-full h-full object-cover">
                     </div>
@@ -332,13 +356,13 @@
 function getCityImage(city) {
     const cityImages = {
         'Jakarta': 'https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Bandung': 'https://images.unsplash.com/photo-1588666309999-ef3b59d9362d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Surabaya': 'https://images.unsplash.com/photo-1588666309990-5d90b421f449?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Yogyakarta': 'https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Bali': 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Medan': 'https://images.unsplash.com/photo-1588666309990-5d90b421f449?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Semarang': 'https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-        'Malang': 'https://images.unsplash.com/photo-1588666309999-ef3b59d9362d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+        'Bandung': 'https://images.unsplash.com/photo-1611638281871-1063d3e76e1f?q=80&w=500&auto=format&fit=crop',
+        'Surabaya': 'https://images.unsplash.com/photo-1566176553949-872b2a73e04e?q=80&w=500&auto=format&fit=crop',
+        'Yogyakarta': 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=500&auto=format&fit=crop',
+        'Bali': 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=500&auto=format&fit=crop',
+        'Medan': 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=500&auto=format&fit=crop',
+        'Semarang': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop',
+        'Malang': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=500&auto=format&fit=crop'
     };
     return cityImages[city] || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
 }

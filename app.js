@@ -74,6 +74,7 @@ const Events    = sequelize.define('Events', {
     description : {type: DataTypes.TEXT, allowNull: false},
     image_path : {type: DataTypes.STRING(255), allowNull: false},
     venue : {type: DataTypes.STRING(255), allowNull: false},
+    city : {type: DataTypes.STRING(100), allowNull: false},
     event_date : {type: DataTypes.DATE, allowNull: false},
     event_end_date : {type: DataTypes.DATE, allowNull: false},
     max_attendees : {type: DataTypes.INTEGER, allowNull: false},
@@ -211,6 +212,23 @@ EventAttachment.belongsTo(Events, {
     onUpdate    : 'CASCADE'
 });
 
+// HELPER GAMBAR KOTA
+app.locals.getCityImage = (city) => {
+    const cityImage = {
+        'jakarta': 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=500&q=80',
+        'jakarta timur': 'https://images.unsplash.com/photo-1555899434-94d1368aa7af?q=80&w=500&auto=format&fit=crop',
+        'bandung': 'https://images.unsplash.com/photo-1611638281871-1063d3e76e1f?q=80&w=500&auto=format&fit=crop',
+        'surabaya': 'https://images.unsplash.com/photo-1566176553949-872b2a73e04e?q=80&w=500&auto=format&fit=crop',
+        'yogyakarta': 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=500&auto=format&fit=crop',
+        'bali': 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=500&auto=format&fit=crop',
+        'medan': 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=500&auto=format&fit=crop',
+        'semarang': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop',
+        'malang': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=500&auto=format&fit=crop'
+    };
+    return cityImage[city?.toLowerCase()] || 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=870&auto=format&fit=crop';
+};
+
+
 // SYNC TABLE MODEL
 async function syncDB(params) {
     try {
@@ -259,7 +277,7 @@ app.get("/", async(req, res) => {
         }
 
         const latestEvents = await Events.findAll({
-            where : {is_published : true},
+            where : {is_published : true },
             include : [Categories, Users],
             order : [['created_at', 'DESC']],
             limit : 6
