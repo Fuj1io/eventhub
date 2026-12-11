@@ -176,7 +176,7 @@
                 <!-- Tabs untuk setiap kota -->
                  <% if (cities && cities.length > 0) { %>
                     <% cities.slice(0, 6).forEach((city, idx) => { %>  
-                        <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="city">
+                        <button class="city-tab bg-white border-2 border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md transition-all duration-300 flex items-center" data-city="<%= city %>">
                             <div class="w-6 h-6 rounded-full overflow-hidden mr-2 border border-gray-300">
                                 <img src="<%= getCityImage(city) %>" 
                                      alt="<%= city %>" 
@@ -194,51 +194,57 @@
         <div id="city-events-container">
             <!-- Default: Tampilkan semua event terbaru -->
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-gray-100">
-                    <div class="relative overflow-hidden">
-                        <img src="/images/event-placeholder.jpg" 
-                             alt="Konser Musik Populer" 
-                             class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500">
-                        <div class="absolute top-4 left-4">
-                            <span class="bg-white/90 backdrop-blur-sm text-indigo-600 px-3 py-1.5 rounded-full text-sm font-semibold flex items-center shadow-lg">
-                                <i class="fas fa-tag mr-1.5 text-xs"></i>
-                                Musik
-                            </span>
+              <% latestEvents.slice(0, 6).forEach(event => { %>
+                 <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-gray-100">
+                        <div class="relative overflow-hidden">
+                            <img src="<%= event.image_path %>" 
+                                alt="<%= event.title %>" 
+                                class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-indigo-600 px-3 py-1.5 rounded-full text-sm font-semibold flex items-center shadow-lg">
+                                    <i class="fas fa-tag mr-1.5 text-xs">
+                                        <%= event.Category.name %>
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-full text-sm font-bold shadow-lg">
+                                    Rp <%= Number(event.price).toLocaleString('id-ID') %>
+                                </span>
+                            </div>
                         </div>
-                        <div class="absolute top-4 right-4">
-                            <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-full text-sm font-bold shadow-lg">
-                                Rp 150.000
-                            </span>
+
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors duration-300">
+                                <%= event.title %>
+                            </h3>
+
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center text-gray-600 text-sm">
+                                    <i class="fas fa-calendar-alt mr-2 text-indigo-500"></i>
+                                    <span><%= new Date(event.event_date).toLocaleDateString('id-ID', {
+                                        day : 'numeric',
+                                        month : 'short'
+                                    }) %></span>
+                                </div>
+                                <div class="flex items-center text-gray-600 text-sm">
+                                    <i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>
+                                    <span class="truncate"><%= event.venue %></span>
+                                </div>
+                                <div class="flex items-center text-gray-600 text-sm">
+                                    <i class="fas fa-city mr-2 text-green-500"></i>
+                                    <span><%= event.city %></span>
+                                </div>
+                            </div>
+
+                            <a href="/events/<%= event.id %>" 
+                            class="group/btn w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl">
+                                <i class="fas fa-eye mr-2"></i>
+                                Lihat Detail
+                            </a>
                         </div>
                     </div>
-
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors duration-300">
-                            Konser Musik Populer 2024
-                        </h3>
-
-                        <div class="space-y-2 mb-4">
-                            <div class="flex items-center text-gray-600 text-sm">
-                                <i class="fas fa-calendar-alt mr-2 text-indigo-500"></i>
-                                <span>15 Des</span>
-                            </div>
-                            <div class="flex items-center text-gray-600 text-sm">
-                                <i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>
-                                <span class="truncate">Gelora Bung Karno</span>
-                            </div>
-                            <div class="flex items-center text-gray-600 text-sm">
-                                <i class="fas fa-city mr-2 text-green-500"></i>
-                                <span>Jakarta</span>
-                            </div>
-                        </div>
-
-                        <a href="/events/1" 
-                           class="group/btn w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl">
-                            <i class="fas fa-eye mr-2"></i>
-                            Lihat Detail
-                        </a>
-                    </div>
-                </div>
+              <% }) %>
             </div>
         </div>
     </div>

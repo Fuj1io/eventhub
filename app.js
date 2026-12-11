@@ -152,7 +152,7 @@ Categories.hasMany(Events, {
     onUpdate    : 'CASCADE' 
 })
 Events.belongsTo(Categories, {
-    foreignKey  : 'creator_id',
+    foreignKey  : 'categories_id',
     onDelete    : 'RESTRICT',
     onUpdate    : 'CASCADE'
 });
