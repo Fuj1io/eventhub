@@ -4,7 +4,7 @@ import { Sequelize, DataTypes, where, Op } from "sequelize";
 import session from "express-session";
 import path from "node:path";
 import "dotenv/config";
-
+import { Xendit } from "xendit-node";
 
 const app = express();
 const __dirname = import.meta.dirname;
@@ -35,7 +35,10 @@ const sequelize = new Sequelize(
     }
 );
 
-
+// XENDIT_CONFIG
+const xendit = new Xendit({
+    secretKey: process.env.XENDIT_SECRET_KEY || xnd_development_XKhlXy0s7q98pBBWOSvk2b4aiSlYRtfPMuexmnXXYdyhnTkMwe4wM1hJrDk1OoyL
+});
 
 // MODELS
 const Users =  sequelize.define('User', {
@@ -232,7 +235,7 @@ app.locals.getCityImage = (city) => {
 // SYNC TABLE MODEL
 async function syncDB(params) {
     try {
-        await sequelize.sync({ alter: true });
+        await sequelize.sync();
         console.log('Semua table tersinkronisasi');
     } catch (err) {
         console.log('DB failed to Syncronizing', err);
@@ -325,13 +328,13 @@ app.get("/events", async(req, res) => {
         let cities = [];
 
         try {
-            const citiesData = await Event.findAll({
+            const citiesData = await Events.findAll({
                 attributes: [[ Sequelize.fn('DISTINCT', Sequelize.col('city')), 'city' ]],
                 where: {is_published: true},
                 order: [[ 'city', 'ASC' ]]
             });
 
-            cities = citiesData.map(c => s.city).filter(city => city);
+            cities = citiesData.map(c => c.city).filter(city => city);
         } catch (error) {
             console.error('Error fetching Data cities:', error);
             cities = ["jakarta", "bandung", "surabaya", 'gianyar', 'yogyakarta']
@@ -347,10 +350,11 @@ app.get("/events", async(req, res) => {
             selectedCity: city
         });
     } catch (error) {
-        console.error(err);
+        console.error(error);
         res.status(500).send('Server Error')
     }
 })
 
 
 startServer();
+
