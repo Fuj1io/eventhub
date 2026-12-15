@@ -261,6 +261,7 @@ async function startServer() {
 }
 
 // CONTROLLER
+// ROOT
 app.get("/", async(req, res) => {
     try {
         const categories = await Categories.findAll();
@@ -309,6 +310,7 @@ app.get("/", async(req, res) => {
     }
 });
 
+// EVENTS
 app.get("/events", async(req, res) => {
     try {
         const { category, search, city } = req.query;
@@ -354,7 +356,7 @@ app.get("/events", async(req, res) => {
         res.status(500).send('Server Error')
     }
 });
-
+// EVENT BY ID
 app.get("/events/:id", async (req, res) => {
     try {
         const event = await Events.findByPk(req.params.id, {
@@ -375,6 +377,34 @@ app.get("/events/:id", async (req, res) => {
     }
 });
 
+// PRIVACY
+app.get("/privacy-policy", (req, res) => {
+    try {
+        res.render("privacy", {
+            user: req.session.user,
+            title: "Privacy Policy - EventHub"
+        })
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Server Error !");
+    }
+});
+
+// TERM OF SERVICE
+app.get("/terms", (req, res) => {
+    res.render("terms", {
+        user: req.session.user,
+        title: "Term Of Services - EventHub"
+    });
+});
+
+// REGSITER
+app.get("/register", async(req, res) => {
+    res.render("auth/register", {
+        user: req.session.user,
+        errors: []
+    });
+});
 
 startServer();
 

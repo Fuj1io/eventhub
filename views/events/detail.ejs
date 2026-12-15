@@ -306,8 +306,8 @@
 <script>
 function shareEvent(platform) {
     const url = window.location.href;
-    const title = 'Konser Musik Populer 2024';
-    const text = 'Lihat event menarik ini: Konser Musik Populer 2024';
+    const title = '<%= event.title %>';
+    const text = 'Lihat event manarik ini: <%= event.title %>';
 
     let shareUrl = '';
     
