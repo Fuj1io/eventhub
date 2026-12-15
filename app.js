@@ -353,7 +353,27 @@ app.get("/events", async(req, res) => {
         console.error(error);
         res.status(500).send('Server Error')
     }
-})
+});
+
+app.get("/events/:id", async (req, res) => {
+    try {
+        const event = await Events.findByPk(req.params.id, {
+            include: [Categories, Users, EventAttachment]
+        });
+
+        if(!event) {
+            return res.status(404).send("Event Tidak Ditemukan !");
+        }
+
+        res.render("events/detail", {
+            user: req.session.user,
+            event
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Server Error !");
+    }
+});
 
 
 startServer();

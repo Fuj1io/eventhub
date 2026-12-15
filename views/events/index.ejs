@@ -186,8 +186,8 @@
                                             <%= event.available_ticket %> Tiket Tersedia
                                         </span>
                                         <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-                                            <div class="bg-green-600 h-1.5 rounded-full" 
-                                                style=" width:<%= Math.min((event.available_ticket / (event.max_attendees || event.available_ticket + 10)) * 100, 100) %> ">
+                                            <div class="bg-green-600 h-1.5 rounded-full transition-all duration-500"
+                                                style="width: <%- Math.min((event.available_ticket / (event.max_attendees || event.available_ticket + 10)) * 100, 100) %>%">
                                             </div>
                                         </div>
                                     </div>
