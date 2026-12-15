@@ -315,7 +315,7 @@ app.get("/events", async(req, res) => {
         const where = { is_published : true };
 
         if(category) where.categories_id =  category;
-        if(search) where.title = { [Op.like]: `%${search}` };
+        if(search) where.title = { [Op.like]: `%${search}%` };
         if(city) where.city = city;
 
         const events = await Events.findAll({
