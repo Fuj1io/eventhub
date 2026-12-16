@@ -520,5 +520,27 @@ app.post("/logout", async(req, res) => {
     res.redirect("/");
 });
 
+// CHECKOUT
+app.get("/events/:id/checkout", requiredAuth, async (req, res) => {
+    try {
+        const event  = await Events.findByPk(req.params.id, {
+            include: [Categories, Users]
+        });
+
+        if(!event){
+            return res.status(404).send("Event Tidak ditemukan");
+        }
+
+        res.render('orders/checkout', {
+            user: req.session.user,
+            event,
+            errors: []
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+
 startServer();
 
