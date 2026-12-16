@@ -17,7 +17,11 @@ app.use(express.static('public'));
 app.use(session({
     secret  : process.env.SESSION_SECRET,
     resave  : false,
-    saveUninitialized : false
+    saveUninitialized : false,
+    cookie: {
+        secure: false,
+        maxAge: 1000 * 60 * 60 * 24
+    }
 }));
 
 // SET VIEW ENGINE
@@ -469,6 +473,51 @@ app.get("/login", async(req, res) => {
         user: req.session.user,
         errors: []
     });
+});
+app.post("/login", async(req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        const user =  await Users.findOne({where: {email}});
+
+        if(!user){
+            return res.render('auth/login', {
+                user: req.session.user,
+                errors: ['Email / Password Salah'],
+                formData: req.body
+            });
+        }
+
+        const isValidPassword =  await bcrypt.compare(password, user.password);
+
+        if(!isValidPassword){
+            return res.render('auth/login', {
+                user: req.session.user,
+                errors: ['Password Salah'],
+                formData: req.body
+            });
+        }
+
+        req.session.user = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+
+        res.redirect("/");
+    } catch (error) {
+        console.error(err);
+        return res.render("auth/login", {
+            user : req.session.user,
+            errors : ["Terjadi Kesalahan Saat Login"],
+            formData : req.body
+        });
+    }
+});
+app.post("/logout", async(req, res) => {
+    req.session.destroy();
+    res.redirect("/");
 });
 
 startServer();
