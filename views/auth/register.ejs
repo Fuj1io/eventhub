@@ -1,4 +1,4 @@
-<%- include('../partials/header.ejs') %>
+<%- include('../../partials/header.ejs') %>
 
 <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
@@ -9,12 +9,23 @@
 
     <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+
+            <% if (errors && errors.length > 0) { %>
+             <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded">
+                <ul class="list-disc list-inside">
+                    <% errors.forEach(err => { %>
+                     <li><%= err %></li>
+                    <% }) %>
+                </ul>
+             </div>
+            <% } %>
+
             <form class="space-y-6" method="POST">
                 <div>
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
                     <div class="mt-1">
                         <input id="name" name="name" type="text" required 
-                               value=""
+                               value="<%= (typeof formData !== 'undefined' && formData.name)? formData.name : '' %>"
                                class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                 </div>
@@ -23,7 +34,7 @@
                     <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <div class="mt-1">
                         <input id="email" name="email" type="email" required 
-                               value=""
+                            value="<%= (typeof formData !== 'undefined' && formData.email)? formData.email : '' %>"
                                class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                 </div>
@@ -32,7 +43,7 @@
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon</label>
                     <div class="mt-1">
                         <input id="phone" name="phone" type="tel" 
-                               value=""
+                            value="<%= (typeof formData !== 'undefined' && formData.phone)? formData.phone : '' %>"
                                class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                 </div>
@@ -50,8 +61,8 @@
                     <div class="mt-1">
                         <select id="role" name="role" 
                                 class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
-                            <option value="user" selected>Peserta Event</option>
-                            <option value="creator">Penyelenggara Event</option>
+                            <option value="user" <%= (typeof formData !== 'undefined' && formData.role === 'user')? 'selected' : '' %> >Peserta Event</option>
+                            <option value="creator" <%= (typeof formData !== 'undefined' && formData.role === 'creator')? 'selected' : '' %> >Penyelenggara Event</option>
                         </select>
                     </div>
                 </div>
@@ -83,4 +94,4 @@
     </div>
 </div>
 
-<%- include('../partials/footer.ejs') %>
+<%- include('../../partials/footer.ejs') %>

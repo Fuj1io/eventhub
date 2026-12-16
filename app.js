@@ -4,6 +4,7 @@ import { Sequelize, DataTypes, where, Op } from "sequelize";
 import session from "express-session";
 import path from "node:path";
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { Xendit } from "xendit-node";
 
 const app = express();
@@ -48,7 +49,7 @@ const Users =  sequelize.define('User', {
     password  : { type: DataTypes.STRING(255), allowNull: false },
     phone  : { type: DataTypes.STRING(20), allowNull: false },
     role  : { type: DataTypes.STRING(10), defaultValue: 'user' },
-    avatar  : { type: DataTypes.STRING(10), allowNull: false }
+    avatar  : { type: DataTypes.STRING(10), allowNull: true }
 }, {
     tableName   : 'users',
     timestamps  : true,
@@ -232,6 +233,22 @@ app.locals.getCityImage = (city) => {
 };
 
 
+// MIDDLEWARE   
+const  requiredAuth = (req, res, next) => {
+    if(!req.session.user){
+        return res.redirect('/login');
+    }
+
+    next();
+}
+const requiredCreator = (req, res, next) => {
+     if(!req.session.user || res.session.user.role !== 'creator'){
+        return res.redirect('/');
+    }
+
+    next();
+}
+
 // SYNC TABLE MODEL
 async function syncDB(params) {
     try {
@@ -401,6 +418,54 @@ app.get("/terms", (req, res) => {
 // REGSITER
 app.get("/register", async(req, res) => {
     res.render("auth/register", {
+        user: req.session.user,
+        errors: []
+    });
+});
+app.post("/register", async(req, res) => {
+    try {
+        const { name, email, password, phone, role } = req.body;
+
+        const exitingUser = await Users.findOne({ where: {email: email} });
+
+        if(exitingUser){
+            return res.render("auth/register", {
+                user: req.session.user,
+                errors : ["Email Sudah Terdaftar"],
+                formData : req.body
+            })
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const user = await Users.create({
+            name,
+            email,
+            password: hashedPassword,
+            phone,
+            role: role || 'user'
+        });
+
+        req.session.user = {
+            id : user.id,
+            name : user.name,
+            email : user.email,
+            role : user.role
+        };
+
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        return res.render("auth/register", {
+            user : req.session.user,
+            errors : ["Terjadi Kesalahan Saat Mendaftar"],
+            formData : req.body
+        });
+    }
+});
+
+// LOGIN
+app.get("/login", async(req, res) => {
+    res.render("auth/login", {
         user: req.session.user,
         errors: []
     });
