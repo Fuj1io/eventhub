@@ -563,7 +563,7 @@ app.get("/profile", requiredAuth, async(req, res) => {
         res.status(500).send('Server Error');
     }
 });
-app.post("/profile", async(req, res) => {
+app.post("/profile", requiredAuth, async(req, res) => {
     try {
         const { name, phone } = req.body;
 
@@ -591,5 +591,23 @@ app.post("/profile", async(req, res) => {
     }
 });
 
+// ORDER PAGE
+app.get("/my-orders", requiredAuth, async(req, res) => {
+    try {
+        const orders = await Orders.findAll({ 
+            where: { user_id: req.session.user.id },
+            include: [ Events ],
+            order: [['created_at', 'DESC']]
+         });
+
+         res.render("orders/my-orders", {
+            user: req.session.user,
+            orders
+         });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error ');
+    }
+});
 startServer();
 
