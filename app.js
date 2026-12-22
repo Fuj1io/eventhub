@@ -542,5 +542,54 @@ app.get("/events/:id/checkout", requiredAuth, async (req, res) => {
     }
 });
 
+// PROFILE PAGE
+app.get("/profile", requiredAuth, async(req, res) => {
+    try {
+        const user = await Users.findByPk(req.session.user.id);
+        const userOrders = await Orders.count({user_id: req.session.user.id});
+        const userEvents = await Events.count({creator_id: req.session.user.id});
+
+        res.render('user/profile', {
+            user: req.session.user,
+            userData: user,
+            stats: {
+                orders: userOrders,
+                events: userEvents
+            },
+            errors: []
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+app.post("/profile", async(req, res) => {
+    try {
+        const { name, phone } = req.body;
+
+        await Users.update({name, phone}, { where: { id : req.session.user.id } });
+
+        req.session.user.name = name;
+
+        res.redirect("/profile");
+
+    } catch (err) {
+        console.error(err);
+        const user = await Users.findByPk(req.session.user.id);
+        const userOrders = await Orders.count({user_id: req.session.user.id});
+        const userEvents = await Events.count({creator_id: req.session.user.id});
+
+         res.render('user/profile', {
+            user: req.session.user,
+            userData: user,
+            stats: {
+                orders: userOrders,
+                events: userEvents
+            },
+            errors: ['Terjadi Kesalahan Saat Update Profile']
+        });        
+    }
+});
+
 startServer();
 
