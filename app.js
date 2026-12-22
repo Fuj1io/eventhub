@@ -6,9 +6,23 @@ import path from "node:path";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { Xendit } from "xendit-node";
+import multer  from "multer";
 
 const app = express();
 const __dirname = import.meta.dirname;
+
+// UPLOADER-START MULTER
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'public/uploads');
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + '-' + file.originalname);
+    }
+});
+
+const upload = multer({ storage })
+// UPLOADER-END MULTER
 
 // MIDDELWARE
 app.use(express.urlencoded({ extended: true }));
@@ -246,7 +260,7 @@ const  requiredAuth = (req, res, next) => {
     next();
 }
 const requiredCreator = (req, res, next) => {
-     if(!req.session.user || res.session.user.role !== 'creator'){
+     if(!req.session.user || req.session.user.role !== 'creator'){
         return res.redirect('/');
     }
 
@@ -377,7 +391,52 @@ app.get("/events", async(req, res) => {
         res.status(500).send('Server Error')
     }
 });
-// EVENT BY ID
+app.get("/events/create", requiredAuth, requiredCreator, async(req, res) => {
+    try {
+        const categories = await Categories.findAll();
+
+        res.render('events/create', {
+            user : req.session.user,
+            categories,
+            errors: []
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Server Error");
+    }
+});
+app.post("/events/create", requiredAuth, requiredCreator, upload.single('image'), async(req, res) => {
+    try {
+        const { title, description, venue, city, event_date, event_end_date, category_id, categories_id, max_attendees, price, available_ticket, available_tickets } = req.body;
+        const ticketCount = available_ticket || available_tickets;
+        const event = await Events.create({
+        title,
+        description,
+        venue,
+        city,
+        event_date,
+        event_end_date: event_end_date || event_date,
+        categories_id: categories_id || category_id,
+        max_attendees: max_attendees || ticketCount,
+        price,
+        available_ticket: ticketCount,
+        creator_id: req.session.user.id,
+        image_path: req.file ? `uploads/${req.file.filename}` : '',
+        is_published: true
+        });
+
+        res.redirect(`/events/${event.id}`)
+    } catch (error) {
+        console.error(error);
+        const categories = await  Categories.findAll();
+        res.render('events/create', {
+            user: req.session.user,
+            categories,
+            errors: ['Terjadi Kesalahan Saat membuat event'],
+            formData: req.body
+        });
+    }
+});
 app.get("/events/:id", async (req, res) => {
     try {
         const event = await Events.findByPk(req.params.id, {
@@ -397,6 +456,7 @@ app.get("/events/:id", async (req, res) => {
         res.status(500).send("Server Error !");
     }
 });
+//  EVENTS END
 
 // PRIVACY
 app.get("/privacy-policy", (req, res) => {
