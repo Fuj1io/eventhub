@@ -458,6 +458,41 @@ app.get("/events/:id", async (req, res) => {
 });
 //  EVENTS END
 
+// MY-EVENT
+app.get("/my-events", requiredAuth, requiredCreator, async(req, res) => {
+    try {
+        const events = await Events.findAll({
+            where   : {creator_id: req.session.user.id},
+            include : [Categories],
+            order   : [['created_at', 'DESC']] 
+        });
+
+        res.render('events/my-event', {
+            user: req.session.user,
+            events
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Server Error');
+    }
+});
+app.get("/events/:id/edit", requiredAuth, requiredCreator, async(req, res) => {
+    try {
+        const event = await Events.findByPk(req.params.id, {
+            include: [Categories]
+        });
+
+        if(!event || event.creator_id !== req.session.user.id){
+            return res.status(403).send('Anda Tidak Diizinkan ')
+        }
+
+        // const categories = 
+    } catch (error) {
+        
+    }
+});
+// MY-EVENT-END
+
 // PRIVACY
 app.get("/privacy-policy", (req, res) => {
     try {
