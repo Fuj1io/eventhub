@@ -486,9 +486,59 @@ app.get("/events/:id/edit", requiredAuth, requiredCreator, async(req, res) => {
             return res.status(403).send('Anda Tidak Diizinkan ')
         }
 
-        // const categories = 
+        const categories = await Categories.findAll();
+
+        res.render("events/edit", {
+            user: req.session.user,
+            event,
+            categories,
+            errors: [],
+            formData: {}
+        });
     } catch (error) {
-        
+        console.error(error);
+        res.status(500).send("Server Error");
+    }
+});
+
+// logika edit
+app.post("/events/:id/edit", requiredAuth, requiredCreator, async(req, res) => {
+    try {
+        const event = await Events.findByPk(req.params.id);
+
+        if(!event || event.creator_id !== req.session.user.id){
+            return res.status(403).send("Anda Tidak memiliki Akses kesini !");
+        }
+
+        const updatedData = {
+            title: req.body.title,
+            description: req.body.description,
+            venue: req.body.venue,
+            city: req.body.city,
+            event_date: req.body.event_date,
+            event_end_date: req.body.event_end_date || req.body.event_date,
+            categories_id: req.body.categories_id || req.body.category_id,
+            max_attendees: req.body.max_attendees
+        };
+
+        await event.update(updatedData);
+
+        res.redirect(`/events/${event.id}`);
+    } catch (err) {
+        console.error(err);
+
+        const categories =  await Categories.findAll();
+        const event     = await Events.findByPk(req.params.id, {
+            include: [  Categories ]
+        });
+
+        res.render('events/edit', {
+            user: req.session.user,
+            event,
+            categories,
+            errors: ['Terjadi Kesalahan Saat Update Data'],
+            formData: req.body
+        });
     }
 });
 // MY-EVENT-END
