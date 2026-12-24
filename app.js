@@ -5,8 +5,8 @@ import session from "express-session";
 import path from "node:path";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { Xendit } from "xendit-node";
 import multer  from "multer";
+import { Xendit } from "xendit-node";
 
 const app = express();
 const __dirname = import.meta.dirname;
@@ -56,8 +56,10 @@ const sequelize = new Sequelize(
 
 // XENDIT_CONFIG
 const xendit = new Xendit({
-    secretKey: process.env.XENDIT_SECRET_KEY || xnd_development_XKhlXy0s7q98pBBWOSvk2b4aiSlYRtfPMuexmnXXYdyhnTkMwe4wM1hJrDk1OoyL
+    secret_key : process.env.XENDIT_SECRET_KEY_EVENTHUB || 'xnd_development_yout-secret-key' 
 });
+
+const { Invoice } = xendit;
 
 // MODELS
 const Users =  sequelize.define('User', {
@@ -754,5 +756,42 @@ app.get("/my-orders", requiredAuth, async(req, res) => {
         res.status(500).send('Server Error ');
     }
 });
+
+// CHECKOUT
+app.post("/events/:id/checkout", requiredAuth, async(req, res) => {
+    try {
+        const {quantity, attendee_name, attendee_email, attendee_phone  } = req.body;
+        const event_id = req.params.id;
+
+        console.log(`checkout data: `, event_id, quantity, attendee_name);
+        const event = await Events.findByPk(event_id);
+
+        if(!event){
+            return res.status(404).send("Event Tidak ditemukan !");
+        }
+
+        if(event.available_tickets < quantity){
+            return res.render("orders/checkout", {
+                user: req.session.user,
+                event,
+                errors: ["Jumlah  Tiket Melebihi kuota"],
+                formData: req.body
+            });
+        }
+
+        res.redirect(`/payments/process/${event_id}?quantity=${quantity}&name=${encodeURIComponent(attendee_name)}&email=${encodeURIComponent(attendee_email)}&phone=${encodeURIComponent(attendee_phone)}`);
+    } catch (error) {
+        console.error(error);
+        const event =  await Events.findByPk(req.params.id);
+
+         return res.render("orders/checkout", {
+                user: req.session.user,
+                event,
+                errors: ["Terjadi Kesalahan Saat Proses Checkout"],
+                formData: req.body
+            });
+    }
+})
+
 startServer();
 
