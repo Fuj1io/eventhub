@@ -6,7 +6,7 @@ import path from "node:path";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import multer  from "multer";
-import { Xendit } from "xendit-node";
+import { Customer, Xendit } from "xendit-node";
 
 const app = express();
 const __dirname = import.meta.dirname;
@@ -790,6 +790,96 @@ app.post("/events/:id/checkout", requiredAuth, async(req, res) => {
                 errors: ["Terjadi Kesalahan Saat Proses Checkout"],
                 formData: req.body
             });
+    }
+})
+// payment-process-route
+app.get("/payments/process/:event_id", requiredAuth, async(req, res) => {
+    try {
+        const { event_id } = req.params;
+        const { quantity, name, email, phone } =  req.query;
+
+        const event = await Events.findByPk(event_id);
+        if(!event){
+            return res.status(404).send("Event Tidak Ditemukan !");
+        }
+
+        const total_amount = event.price * quantity;     
+        
+        // generate unique extrenal ID
+        const externalID = `event-order-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
+        // create INVOICE
+        const invoiceData =  {
+            externalID  : externalID,
+            amount      : parseFloat(totalAmount),
+            description: `Pembelian ${quantity} Tiket Untuk : ${event.title} `,
+            invoiceDuration: '86400',
+            Customer       : {
+                givenNames  : name,
+                email       : email,
+                mobileNumber: phone 
+            },
+            successRedirectURL  : `http://localhost:${process.env.PORT}/orders/success?order_id=${externalID}`,
+            failedRedirectURL   : `http://localhost:${process.env.PORT}/orders/failed?order_id=${externalID}`,
+            currency            : "IDR",
+            items               : [
+                 {
+                    name: event.title,
+                    quantity : parseInt(quantity),
+                    price : parseFloat(event.price),
+                    category : 'Event Ticket'
+                 }
+            ]
+        }
+
+        console.log('creating xendit invoice with data :',invoiceData);
+
+        const xenditResponse = await Invoice.createInvoice({
+            data: invoiceData
+        });
+
+        // create ORDER
+        const order = await Orders.create({
+            user : req.session.user.id,
+            event_id : event_id,
+            quantity : parseInt(quantity),
+            total_amount : total_amount,
+            status : 'pending',
+            xendit_invoice_id : xenditResponse.id,
+            xendit_payment_url : xenditResponse.invoiceUrl,
+            xendit_expiry_date : new Date(xenditResponse.expiryDate),
+            external_id     : externalID
+        });
+
+        // generate Ticket
+        for(let i=0;  i<quantity; i++ ){
+            const ticketCode = `TKT-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase
+            ()}`;
+            const barcodeData = `EVENT-${event_id}-${ticketCode}-${order.id}`;
+
+            await Tickets.create({
+                order_id: order.id,
+                event_id: event_id,
+                ticket_code : ticketCode,
+                barcode_data : barcodeData,
+                attendee_name : name,
+                attendee_email : email,
+                attendee_phone : phone
+            });
+        }
+
+        await Events.update({
+            available_tickets: event.available_tickets - quantity
+        });
+
+        res.redirect(xenditResponse.invoiceUrl);
+    } catch (error) {
+        console.error("Payment Error: ",error);
+        res.status(500).render(error, {
+            message : "Terjadi Kesalahan saat proses Pembayaran",
+            errors  : error.message
+
+        });
     }
 })
 
