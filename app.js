@@ -56,7 +56,7 @@ const sequelize = new Sequelize(
 
 // XENDIT_CONFIG
 const xendit = new Xendit({
-    secret_key : process.env.XENDIT_SECRET_KEY_EVENTHUB || 'xnd_development_yout-secret-key' 
+    secretKey : process.env.XENDIT_SECRET_KEY_EVENTHUB || 'xnd_development_yout-secret-key' 
 });
 
 const { Invoice } = xendit;
@@ -792,7 +792,7 @@ app.post("/events/:id/checkout", requiredAuth, async(req, res) => {
             });
     }
 })
-// payment-process-route
+// PAYMENT SUCCESS ROUTE
 app.get("/payments/process/:event_id", requiredAuth, async(req, res) => {
     try {
         const { event_id } = req.params;
@@ -810,17 +810,17 @@ app.get("/payments/process/:event_id", requiredAuth, async(req, res) => {
 
         // create INVOICE
         const invoiceData =  {
-            externalID  : externalID,
-            amount      : parseFloat(totalAmount),
+            externalId  : externalID,
+            amount      : parseFloat(total_amount),
             description: `Pembelian ${quantity} Tiket Untuk : ${event.title} `,
-            invoiceDuration: '86400',
-            Customer       : {
+            invoiceDuration: 86400,
+            customer    : {
                 givenNames  : name,
                 email       : email,
                 mobileNumber: phone 
             },
-            successRedirectURL  : `http://localhost:${process.env.PORT}/orders/success?order_id=${externalID}`,
-            failedRedirectURL   : `http://localhost:${process.env.PORT}/orders/failed?order_id=${externalID}`,
+            successRedirectUrl  : `http://localhost:${process.env.PORT}/orders/success?order_id=${externalID}`,
+            failureRedirectUrl  : `http://localhost:${process.env.PORT}/orders/failed?order_id=${externalID}`,
             currency            : "IDR",
             items               : [
                  {
@@ -840,14 +840,14 @@ app.get("/payments/process/:event_id", requiredAuth, async(req, res) => {
 
         // create ORDER
         const order = await Orders.create({
-            user : req.session.user.id,
+            user_id : req.session.user.id,
             event_id : event_id,
             quantity : parseInt(quantity),
             total_amount : total_amount,
             status : 'pending',
             xendit_invoice_id : xenditResponse.id,
             xendit_payment_url : xenditResponse.invoiceUrl,
-            xendit_expiry_date : new Date(xenditResponse.expiryDate),
+            xendit_expiry_data : new Date(xenditResponse.expiryDate),
             external_id     : externalID
         });
 
@@ -869,19 +869,86 @@ app.get("/payments/process/:event_id", requiredAuth, async(req, res) => {
         }
 
         await Events.update({
-            available_tickets: event.available_tickets - quantity
+            available_ticket: event.available_ticket - quantity
+        }, {
+            where : { id : event_id }
         });
 
         res.redirect(xenditResponse.invoiceUrl);
     } catch (error) {
         console.error("Payment Error: ",error);
-        res.status(500).render(error, {
-            message : "Terjadi Kesalahan saat proses Pembayaran",
-            errors  : error.message
-
-        });
+        res.status(500).send(`Terjadi Kesalahan saat proses Pembayaran : ${error.message}`);
     }
 })
+// ORDER SUCCESS PAGE
+app.get("/orders/success", requiredAuth, async(req, res) => {
+try {
+    const { order_id } = req.query;
+    console.log("order Id: ", order_id);
+
+    let order = await Orders.findOne({
+        where: {
+            xendit_invoice_id: order_id
+        },
+        include: 
+        [
+            {
+                model: Events,
+                include: [
+                    {
+                        model: Users,
+                        attributes: ['id', 'name', 'email'] 
+                    },{
+                        model: Tickets
+                    }
+                ]
+            }
+        ]
+    });
+
+    // jika order dengan order_id tidak ada, coba dengan external_id
+    if(!order){
+        console.log("Trying to find by external ID");
+         order = await Orders.findOne({
+        where: {
+            external_id: order_id
+        },
+        include:[
+            {
+                model: Events,
+                include: [
+                    {
+                        model: Users,
+                        attributes: ['id', 'name', 'email'] 
+                    },
+                    {
+                        model: Tickets
+                    }
+                ]
+            }
+        ]
+       });
+    }
+
+    // update status
+    if(order){
+        await order.update({status: 'paid'});
+        console.log('Update Order status to Paid');
+    }
+
+    res.render("orders/success", {
+        user: req.session.user,
+        order: order,
+        message: "Pembayaran Berhasil, Tiket Telah Aktif!"
+    });
+} catch (error) {
+    console.error("console Page Error: ",error);
+    // res.status(500).render('error', {
+    //     message: "Terjadi Kesalahan",
+    //     error: error.message
+    // })
+}
+});
 
 startServer();
 
